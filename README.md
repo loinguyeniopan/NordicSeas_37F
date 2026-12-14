@@ -4,10 +4,6 @@ R scripts and supporting tables for the analyses and figures in:
 
 > Nguyen, N.-L., Pawłowska, J., Szymańska, N., Zajaczkowski, M., Weiner, A. K. M., De Schepper, S., & Pawłowski, J. (2026). *Assessing the passive dispersal of benthic foraminifera through environmental DNA*. *Limnology and Oceanography*, 71, e70294. https://doi.org/10.1002/lno.70294
 
-## About
-
-This repository accompanies a study of passive dispersal of benthic foraminifera in the Nordic Seas using 18S-37F eDNA metabarcoding of water-column and sediment samples. The scripts reproduce the figure-specific community, taxonomic, diversity, environmental, and dispersal-distance analyses reported in the paper.
-
 ## Data availability
 
 Raw 18S-37F amplicon sequences are available from the NCBI Sequence Read Archive under BioProject [PRJNA1044761](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1044761). The processed ASV tables, metadata, taxonomic assignments, and intermediate tables required by the scripts are provided in `analysis-plotting/`. Supporting Tables S1 and S2 are included in `NEEDED_foram_table_s1_s2.xlsx`.
