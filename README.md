@@ -1,4 +1,4 @@
-# Nordic Seas Benthic Foraminifera eDNA
+# Nordic Seas benthic foraminifera eDNA
 
 R scripts and supporting tables for the analyses and figures in:
 
