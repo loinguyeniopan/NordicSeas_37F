@@ -618,7 +618,7 @@ p3
 
 
 # Fig. 5A
-# Filter distance_results for Threshold = 0
+# Filter distance_results for Threshold = 100
 threshold_100_results <- distance_results %>%
   filter(threshold == 100)
 
