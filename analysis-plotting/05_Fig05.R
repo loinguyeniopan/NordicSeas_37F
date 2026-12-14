@@ -1,3 +1,7 @@
+# Purpose: Quantify and visualize the spatial distribution of shared benthic ASVs between sediment and water layers.
+# Inputs: ASV_table_37F.csv, ASV_assignment.csv, and nordic_metadata.csv.
+# Output: Figure 5 and supporting dispersal-distance summaries.
+
 # Load required packages
 library(VennDiagram)
 library(dplyr)
@@ -87,7 +91,7 @@ venn.plot <- draw.quad.venn(
   category = c("Surface water \n (SW)",
                "Sediment \n (SED)",
                "100m water \n (100mW)",
-               "Bottom water \n (SED)"),
+               "Bottom water \n (BW)"),
   fill = c("#19A9A9", "#F68E51", "#053F5C", "#F2BC52"),
   alpha = rep(0.4, 4),
   lty = "blank",
@@ -369,7 +373,6 @@ head(distance_results)
 
 
 write.csv(distance_results, "distance_results.csv")
-distance_results <- read.csv("distance_results.csv", row.names = 1)
 
 results_100 <- distance_results %>%
   filter(threshold >= 100)
@@ -435,7 +438,6 @@ distance_results <- merge(distance_results, shared_ASV[, c("ASV", "station", "sa
 # Display the results with distances for ASVs that match criteria
 head(distance_results)
 write.csv(distance_results, "distance_results_00.csv")
-distance_results <- read.csv("distance_results_00.csv", header = TRUE, row.names = 1 )
 
 head(distance_results)
 
@@ -662,7 +664,7 @@ threshold_100_percent <- threshold_100_percent %>%
 head(threshold_100_percent)
 
 # Calculate total abundance and percentage
-threshold_100_summary <- threshold_100_percent %>%
+threshold_100_summary_total <- threshold_100_percent %>%
   group_by(merged) %>%  # Group by taxon1
   dplyr::summarize(
     total_abundance = sum(n),  # Sum abundance for each taxon
@@ -674,20 +676,7 @@ threshold_100_summary <- threshold_100_percent %>%
 
 
 # Calculate total abundance and percentage for each taxon1 within each sample_type
-threshold_100_summary <- threshold_100_percent %>%
-  group_by(sample_type, merged) %>%  # Group by sample_type and taxon1
-  dplyr::summarize(
-    total_abundance = sum(n),  # Total abundance for each group
-    .groups = "drop"  # Drop grouping for cleaner output
-  ) %>%
-  group_by(sample_type) %>%  # Regroup by sample_type to calculate percentage
-  mutate(
-    percentage = (total_abundance / sum(total_abundance)) * 100  # Calculate percentage
-  ) %>%
-  ungroup()
-
-# Calculate total abundance and percentage for each taxon1 within each sample_type
-threshold_100_summary <- threshold_100_percent %>%
+threshold_100_summary_by_sample <- threshold_100_percent %>%
   group_by(sample_type, merged) %>%  # Group by sample_type and taxon1
   dplyr::summarize(
     total_abundance = sum(n),  # Total abundance for each group
@@ -738,7 +727,7 @@ threshold_100_abundance  <- threshold_100_abundance %>%
                          merged))
 
 # Calculate total abundance and percentage for each taxon1 within each sample_type
-threshold_100_summary <- threshold_100_abundance %>%
+threshold_100_abundance_summary_by_sample <- threshold_100_abundance %>%
   group_by(sample_type, merged) %>%  # Group by sample_type and taxon1
   dplyr::summarize(
     total_abundance = sum(abundance),  # Total abundance for each group
@@ -753,7 +742,7 @@ threshold_100_summary <- threshold_100_abundance %>%
 
 
 # Calculate total abundance and percentage
-threshold_100_summary <- threshold_100_abundance %>%
+threshold_100_abundance_summary_total <- threshold_100_abundance %>%
   group_by(merged) %>%  # Group by taxon1
   dplyr::summarize(
     total_abundance = sum(abundance),  # Sum abundance for each taxon

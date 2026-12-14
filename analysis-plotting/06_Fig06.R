@@ -1,3 +1,7 @@
+# Purpose: Summarize high-similarity benthic ASVs and plot taxonomic and spatial-distance supporting analyses.
+# Inputs: ASV_table_37F.csv, ASV_assignment.csv, nordic_metadata.csv, and merged_asv_list.csv.
+# Output: Figure 6 and supporting heatmap and distance summaries.
+
 library(dplyr)
 library(tidyr)
 library(ggplot2)
@@ -102,6 +106,7 @@ library(circlize)
 
 
 
+# merged_data2.csv is the manually curated heatmap input derived from merged_data.csv.
 selected_taxon <- read.csv("merged_data2.csv", header = TRUE, row.names = 1)
 selected_taxon <- log1p(selected_taxon)
 

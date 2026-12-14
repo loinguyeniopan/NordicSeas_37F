@@ -1,3 +1,7 @@
+# Purpose: Compare sample-layer composition, ASV overlap, accumulation, and Shannon diversity.
+# Inputs: ASV_table_37F.csv, ASV_assignment.csv, and nordic_metadata.csv.
+# Output: Figure 2 plots.
+
 # Load required libraries
 library(vegan)
 library(tidyverse)

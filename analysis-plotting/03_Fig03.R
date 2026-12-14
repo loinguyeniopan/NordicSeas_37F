@@ -1,3 +1,7 @@
+# Purpose: Plot benthic-foraminiferal taxonomic composition and supporting richness summaries.
+# Inputs: ASV_table_37F.csv, ASV_assignment.csv, and nordic_metadata.csv.
+# Output: Figure 3 and supporting taxonomic-composition plots.
+
 # Load required libraries
 library(dplyr)
 library(tidyr)
@@ -12,9 +16,9 @@ library(ggrepel)
 library(webr)
 
 # Load required datasets
-# Read and TRANSPOSE the ASV table, then convert it to a matrix
+# Read the ASV table as samples x ASVs
 ASV_table <- read.csv("ASV_table_37F.csv", row.names = 1, header = TRUE)
-com <- as.matrix(t(ASV_table))
+com <- as.matrix(ASV_table)
 # Read the metadata CSV file into a dataframe 
 metadata <- read.csv("nordic_metadata.csv", row.names = 1, header = TRUE)
 # Read the taxon assignment table CSV file into a dataframe 
@@ -25,8 +29,10 @@ metadata_id <- metadata %>% rownames_to_column("sample_id")
 # Filter the data based on the benthic group (including unsigned) and extract row names
 benthic_ASV <- rownames(taxon[taxon$group %in% c("benthic", "unassigned"),])
 
-# Subset the 'com' table for the benthic group
-benthic_com <- com[rownames(com) %in% benthic_ASV , ]
+# Subset ASV columns for the benthic group, then transpose so ASVs are rows
+# for taxonomic aggregation below.
+benthic_com <- com[, colnames(com) %in% benthic_ASV, drop = FALSE]
+benthic_com <- t(benthic_com)
 
 # Create a new column 'merge_taxon' by combining 'taxon1' and 'taxon2'
 taxon <- taxon %>%

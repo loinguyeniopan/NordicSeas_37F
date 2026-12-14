@@ -1,3 +1,7 @@
+# Purpose: Test and visualize benthic-foraminiferal community structure across sample types and environmental gradients.
+# Inputs: ASV_table_37F.csv, ASV_assignment.csv, and nordic_metadata.csv.
+# Output: Figure 4 and supporting NMDS, beta-dispersion, and environmental plots.
+
 # Load required libraries
 library(vegan)
 library(metagenomeSeq)
@@ -21,18 +25,18 @@ metadata_id <- metadata %>% rownames_to_column("sample_id")
 
 # Filter the data based on the group and extract benthic ASVs
 benthic_ASV <- rownames(taxon[taxon$group %in% c("benthic", "unassigned"),])
-benthic_com <- com[rownames(com) %in% benthic_ASV , ]
-benthic_com <- t(benthic_com)
+benthic_com <- com[, colnames(com) %in% benthic_ASV, drop = FALSE]
 
-# Remove rows with sum less than 100
-N <- rowSums(benthic_com)
-benthic_com <- benthic_com[N >= 100, ]
+# Remove ASVs with fewer than 100 reads across all samples
+N <- colSums(benthic_com)
+benthic_com <- benthic_com[, N >= 100, drop = FALSE]
 
 
-#Extract the corresponding meta_table for the samples in abund_table
-metadata <- metadata[rownames(benthic_com),]
+# Extract and align the corresponding metadata for the retained samples
+metadata <- metadata[match(rownames(benthic_com), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(benthic_com), rownames(metadata)))
 
-#Import for CSS normalization
+# Import for CSS normalization (ASVs x samples)
 OTU_read_count <- as.matrix(t(benthic_com))
 
 
@@ -48,6 +52,8 @@ OTU_read_count_CSS = data.frame(MRcounts(metaSeqObject_CSS, norm=TRUE, log=TRUE)
 
 # Turn abundance data frame into a matrix
 m_com = as.matrix(t(OTU_read_count_CSS))
+metadata <- metadata[match(rownames(m_com), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(m_com), rownames(metadata)))
 
 
 # Permutational multivariate analysis of variance
@@ -63,11 +69,10 @@ library(geosphere)
 
 commdist<-vegdist(m_com, method="bray")
 
-# Extract the rows from `env` that have the same row names as in `com`
-metadata <- metadata[rownames(metadata) %in% rownames(m_com), ]
-geo <- metadata[ ,7:8]
+# Metadata are already aligned to m_com above.
+geo <- metadata[, c("lat", "long")]
 coast = metadata$distance
-env <- metadata[ ,10:16]
+env <- metadata[, c("sed_depth", "water_depth", "salinity", "temperature", "turbidity", "density", "fluorescence")]
 
 
 # Geographic data frame - haversine distance 
@@ -197,7 +202,7 @@ text(nmds, display = "sites", col = "red")  # Adjust color and other parameters 
 
 
 # Select relevant environmental variables for fitting
-selected_env = metadata[,7:12]
+selected_env = metadata[, c("lat", "long", "distance", "sed_depth", "water_depth", "salinity")]
 
 # Fit environmental vectors to nMDS ordination
 envfit_result = envfit(nmds, selected_env, permutations = 999, na.rm = TRUE)
@@ -207,7 +212,7 @@ envfit_result
 data.scores = as.data.frame(scores(nmds)$sites)
 
 # Add metadata to the NMDS scores data frame
-data.scores$name = metadata$name
+data.scores$name = rownames(metadata)
 names(data.scores)[c(1, 2)] <- c("x", "y")
 
 data.scores$sample_type = metadata$sample_type
@@ -262,7 +267,7 @@ p <- ggplot() +
         legend.title = element_text(size = 10, colour = "black", face = "bold"), 
         panel.background = element_blank(), panel.border = element_rect(colour = "black", fill = NA, size = 1.2),
         legend.key = element_blank()) + 
-  geom_text_repel() +
+  geom_text_repel(data = data.scores, aes(x, y, label = name), size = 3) +
   geom_segment(aes(x = 0, y = 0, xend = NMDS1, yend = NMDS2), data = en_coord_cont, size = 1, colour = "red") +
   geom_text(data = en_coord_cont, aes(x = NMDS1, y = NMDS2), colour = "red", 
             fontface = "bold", label = row.names(en_coord_cont)) +
@@ -299,8 +304,8 @@ SED <- ASV_table %>%
 # Environmental fitting
 env_vars <- c("lat", "salinity", "temperature", "long", "distance")
 
-metadata_SW <- metadata %>%
-  filter(row.names(metadata) %in% row.names(SW))
+metadata_SW <- metadata[match(rownames(SW), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(SW), rownames(metadata_SW)))
 
 
 OTU_read_count <- as.data.frame(t(SW))
@@ -341,8 +346,8 @@ ano
 
 
 # Process 'M100' data
-metadata_M100 <- metadata %>%
-  filter(row.names(metadata) %in% row.names(M100))
+metadata_M100 <- metadata[match(rownames(M100), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(M100), rownames(metadata_M100)))
 
 OTU_read_count_M100 <- as.data.frame(t(M100))
 metaSeqObject_M100 <- newMRexperiment(OTU_read_count_M100)
@@ -381,8 +386,8 @@ ano
 
 
 # Process 'BW' data
-metadata_BW <- metadata %>%
-  filter(row.names(metadata) %in% row.names(BW))
+metadata_BW <- metadata[match(rownames(BW), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(BW), rownames(metadata_BW)))
 
 OTU_read_count_BW <- as.data.frame(t(BW))
 metaSeqObject_BW <- newMRexperiment(OTU_read_count_BW)
@@ -421,8 +426,8 @@ ano
 
 
 # Process 'SED' data
-metadata_SED <- metadata %>%
-  filter(row.names(metadata) %in% row.names(SED))
+metadata_SED <- metadata[match(rownames(SED), rownames(metadata)), , drop = FALSE]
+stopifnot(identical(rownames(SED), rownames(metadata_SED)))
 
 OTU_read_count_SED <- as.data.frame(t(SED))
 metaSeqObject_SED <- newMRexperiment(OTU_read_count_SED)
