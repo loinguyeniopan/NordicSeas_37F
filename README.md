@@ -1,4 +1,4 @@
-# Nordic Seas 37F
+# Nordic Seas Benthic Foraminifera eDNA
 
 R scripts and supporting tables for the analyses and figures in:
 
